@@ -842,7 +842,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
       setSaved:'Set {n} saved', removeSet:'Remove set', lower:'Lower', higher:'Higher', weightIn:'Weight',
       rest:'Rest timer', restSaved:'saved per machine', tapStart:'tap to start', resting:'resting - tap to pause',
       paused:'paused - tap to resume', restDone:'Rest done - tap to restart', restOver:'Rest over - next set',
-      yourLog:'Your log', histEmpty:'No sessions yet. Log your first set.', statsT:'Stats', perWeek:'Workouts per week', exProg:'Exercise progress', topSetLbl:'Best set per session', prCount:'{n} PRs', dayStreakLbl:'{n}-day streak', platesAvail:'Plates you have (kg, comma separated)', typeLocked:'Cannot change type: this machine already has a log. Add a new machine instead.', totDays:'{n} workout days', statsNeed:'Log a few sessions to see charts.',  progress:'Progress',
+      yourLog:'Your log', histEmpty:'No sessions yet. Log your first set.', statsT:'Stats', perWeek:'Workouts per week', exProg:'Exercise progress', topSetLbl:'Best set per session', prCount:'{n} PRs', dayStreakLbl:'{n}-day streak', platesAvail:'Plates you have (kg, comma separated)', typeLocked:'Cannot change type: this machine already has a log. Add a new machine instead.', totDays:'{n} workout days', totDay1:'1 workout day', statsNeed:'Log a few sessions to see charts.',  progress:'Progress',
       progCap:'Volume per session (weight × reps) · last {n}', trendNeed:'Log a set to see your progress.',
       pr:'PR', newPr:'New PR', addPhoto:'+ Add photo', photoSaved:'Photo saved', unfinished:'Unfinished set: {x}',
       resume:'Resume', discard:'Discard', copied:'Copied last session', sets:'sets',
@@ -869,7 +869,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
       setSaved:'السيت {n} اتسجل', removeSet:'امسح السيت', lower:'أقل', higher:'أكتر', weightIn:'الوزن',
       rest:'وقت الراحة', restSaved:'متسجل لكل جهاز', tapStart:'دوس عشان تبدأ', resting:'بتاخد راحة - دوس عشان توقّف',
       paused:'واقف - دوس عشان تكمّل', restDone:'الراحة خلصت - دوس عشان تبدأ تاني', restOver:'الراحة خلصت - السيت الجاي',
-      yourLog:'السجل بتاعك', statsT:'إحصائيات', perWeek:'تمارين في الأسبوع', exProg:'تقدم التمرين', topSetLbl:'أحسن سيت في كل تمرينة', prCount:'{n} رقم قياسي', dayStreakLbl:'{n} يوم ورا بعض', platesAvail:'البلاطات اللي عندك (كجم، بفاصلة)', typeLocked:'مينفعش تغيّر النوع: الماكينة دي ليها سجل. ضيف ماكينة جديدة.', totDays:'{n} يوم تمرين', statsNeed:'سجّل كام تمرينة عشان الرسوم تظهر.', histEmpty:'لسه مفيش تمارين. سجّل أول سيت.', progress:'التقدم',
+      yourLog:'السجل بتاعك', statsT:'إحصائيات', perWeek:'تمارين في الأسبوع', exProg:'تقدم التمرين', topSetLbl:'أحسن سيت في كل تمرينة', prCount:'{n} رقم قياسي', dayStreakLbl:'{n} يوم ورا بعض', platesAvail:'البلاطات اللي عندك (كجم، بفاصلة)', typeLocked:'مينفعش تغيّر النوع: الماكينة دي ليها سجل. ضيف ماكينة جديدة.', totDays:'{n} يوم تمرين', totDay1:'يوم تمرين واحد', statsNeed:'سجّل كام تمرينة عشان الرسوم تظهر.', histEmpty:'لسه مفيش تمارين. سجّل أول سيت.', progress:'التقدم',
       progCap:'الحجم في كل تمرينة (الوزن × العدّات) · آخر {n}', trendNeed:'سجّل سيت عشان يظهر تقدمك.',
       pr:'أعلى رقم', newPr:'رقم قياسي جديد', addPhoto:'+ ضيف صورة', photoSaved:'الصورة اتحفظت', unfinished:'فيه سيت مش مكتمل: {x}',
       resume:'كمّل', discard:'امسح', copied:'اتنسخت التمرينة اللي فاتت', sets:'سيت',
@@ -1106,7 +1106,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
     });
     var d0 = fmtDate(arr[0].d).replace(/^[^,\u060c]*[,\u060c]\s*/,''), d1 = fmtDate(arr[arr.length-1].d).replace(/^[^,\u060c]*[,\u060c]\s*/,'');
     g += '<text x="'+X(0)+'" y="'+(H-6)+'" text-anchor="'+(rtl?'end':'start')+'" font-size="11" fill="#A9AFBB">'+d0+'</text>'+
-         '<text x="'+X(arr.length-1)+'" y="'+(H-6)+'" text-anchor="'+(rtl?'start':'end')+'" font-size="11" fill="#A9AFBB">'+d1+'</text>';
+         '<text x="'+X(arr.length-1)+'" y="'+(H-6)+'" text-anchor="'+(rtl?'start':'end')+'" font-size="11" fill="#A9AFBB">'+(arr.length>1?d1:'')+'</text>';
     svg.innerHTML = g;
     $('progCap').textContent = t('progCap',{n:arr.length});
   }
@@ -1197,7 +1197,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
       '<polyline points="'+vals.map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1);}).join(' ')+'" fill="none" stroke="#D6FF3C" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
     vals.forEach(function(v,i){ g += '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(v===mxv?5:3.5)+'" fill="'+(v===mxv?'#D6FF3C':'#0E0F12')+'" stroke="#D6FF3C" stroke-width="2"/>'; });
     var d0 = fmtDate(arr[0].d).replace(/^[^,\u060c]*[,\u060c]\s*/,''), d1 = fmtDate(arr[arr.length-1].d).replace(/^[^,\u060c]*[,\u060c]\s*/,'');
-    g += '<text x="'+X(0)+'" y="'+(H-6)+'" text-anchor="'+(rtl?'end':'start')+'" font-size="11" fill="#A9AFBB">'+d0+'</text><text x="'+X(arr.length-1)+'" y="'+(H-6)+'" text-anchor="'+(rtl?'start':'end')+'" font-size="11" fill="#A9AFBB">'+d1+'</text>';
+    g += '<text x="'+X(0)+'" y="'+(H-6)+'" text-anchor="'+(rtl?'end':'start')+'" font-size="11" fill="#A9AFBB">'+d0+'</text><text x="'+X(arr.length-1)+'" y="'+(H-6)+'" text-anchor="'+(rtl?'start':'end')+'" font-size="11" fill="#A9AFBB">'+(arr.length>1?d1:'')+'</text>';
     return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(mn(m))+'">'+g+'</svg>';
   }
   function histStats(){
@@ -1211,7 +1211,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
     if(!statsSel || !ms.some(function(m){ return m.id === statsSel; })) statsSel = ms[0].id;
     var m = machine(statsSel);
     var opts = ms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===statsSel?' selected':'')+'>'+esc(mn(x))+'</option>'; }).join('');
-    return '<div class="hrow2"><div class="chips"><span class="chip">'+t('totDays',{n:Object.keys(days).length})+'</span><span class="chip">'+t('prCount',{n:prs})+'</span>'+(dayStreak() > 1 ? '<span class="chip">'+t('dayStreakLbl',{n:dayStreak()})+'</span>' : '')+'</div></div>'+
+    return '<div class="hrow2"><div class="chips"><span class="chip">'+(Object.keys(days).length===1?t('totDay1'):t('totDays',{n:Object.keys(days).length}))+'</span><span class="chip">'+t('prCount',{n:prs})+'</span>'+(dayStreak() > 1 ? '<span class="chip">'+t('dayStreakLbl',{n:dayStreak()})+'</span>' : '')+'</div></div>'+
       '<div class="hrow2"><div class="top"><span class="d">'+t('perWeek')+'</span></div>'+barsSvg(vals,[fmtDate(first).replace(/^[^,\u060c]*[,\u060c]\s*/,''), fmtDate(lastK).replace(/^[^,\u060c]*[,\u060c]\s*/,'')])+'</div>'+
       '<div class="hrow2"><div class="top"><span class="d">'+t('exProg')+'</span></div><select id="statsEx" aria-label="'+t('exProg')+'" style="width:100%;min-height:44px;margin:8px 0;background:#15171C;color:#F4F5F7;border:1px solid #2A2D35;border-radius:12px;padding:0 10px;font:inherit">'+opts+'</select><div class="cap" style="color:#A9AFBB;font-size:12px;margin-bottom:4px">'+t('topSetLbl')+'</div>'+topSetSvg(m)+'</div>';
   }
@@ -2340,7 +2340,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
 
   Object.assign(I18N.en, {
     restored:'Restored', undo:'Undo', photoFail:'Could not save the photo', photoRemoved:'Photo removed', photoChange:'Change photo', photoAdd:'Add photo', photoDefault:'Use default photo', photoRemove:'Remove photo',
-    editMachine:'Edit machine', editMachineHint:'Old sets keep their numbers if you change the type.', muscleLbl:'Muscle group', kindLbl:'How you load it', stepLbl:'Step size', maxPinLbl:'Highest pin number',
+    editMachine:'Edit machine', editMachineHint:'You can change the type until you log a set on this machine.', muscleLbl:'Muscle group', kindLbl:'How you load it', stepLbl:'Step size', maxPinLbl:'Highest pin number',
     deletedN:'Deleted {n}', setsPerWeek:'Sets per muscle per week', badNum:'Enter a valid number', gymName:'Gym name', lastGym:'You need at least one gym',
     bodyTrend:'Body weight trend', trendFlat:'No change', inDays:'in {n} days', streakN:'{w} in a row',
     rFree:'Free', rEdit:'Edit', rEmpty:'No machines in this routine yet', todaySum:'{a} machines, {b} sets done today', todayNone:'Nothing logged yet. Pick a routine or tap a machine.',
@@ -2354,7 +2354,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
   });
   Object.assign(I18N.ar, {
     restored:'اتسترجع', undo:'تراجع', photoFail:'معرفتش أحفظ الصورة', photoRemoved:'الصورة اتمسحت', photoChange:'غيّر الصورة', photoAdd:'ضيف صورة', photoDefault:'استخدم الصورة الأصلية', photoRemove:'امسح الصورة',
-    editMachine:'تعديل الماكينة', editMachineHint:'السيتات القديمة بتفضل بأرقامها لو غيرت النوع.', muscleLbl:'العضلة', kindLbl:'بتحمّلها إزاي', stepLbl:'حجم الخطوة', maxPinLbl:'أعلى رقم دبوس',
+    editMachine:'تعديل الماكينة', editMachineHint:'تقدر تغيّر النوع لحد ما تسجّل أول سيت على الماكينة دي.', muscleLbl:'العضلة', kindLbl:'بتحمّلها إزاي', stepLbl:'حجم الخطوة', maxPinLbl:'أعلى رقم دبوس',
     deletedN:'اتمسحت {n}', setsPerWeek:'عدد السيتات لكل عضلة في الأسبوع', badNum:'اكتب رقم صح', gymName:'اسم الجيم', lastGym:'لازم يفضل جيم واحد على الأقل',
     bodyTrend:'منحنى وزن الجسم', trendFlat:'مفيش تغيير', inDays:'في {n} يوم', streakN:'{w} ورا بعض',
     rFree:'حر', rEdit:'تعديل', rEmpty:'مفيش ماكينات في الروتين ده لسه', todaySum:'{a} ماكينة، {b} سيت النهارده', todayNone:'لسه مسجلتش حاجة. اختار روتين أو دوس على ماكينة.',
@@ -2363,7 +2363,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
     csvDone:'ملف CSV اتحفظ', a2T:'ضيف على الشاشة الرئيسية', a2Sub:'بيفتح زي التطبيق وبيشتغل من غير نت.', a2Done:'التطبيق متثبت على الجهاز ده.', a2Go:'ثبّت دلوقتي',
     a2iOS:'آيفون أو آيباد (سفاري): دوس مشاركة، بعدين أضف إلى الشاشة الرئيسية، وبعدين إضافة.', a2And:'أندرويد (كروم): دوس على القايمة (3 نقط) وبعدين تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.', a2Dsk:'كمبيوتر (كروم أو إيدج): دوس على أيقونة التثبيت في آخر شريط العنوان.',
     settings:'الإعدادات', noteLbl:'ملاحظات الماكينة', noteHint:'ارتفاع الكرسي، المسند، المقبض...', searchPh:'دوّر على ماكينة', searchNone:'مفيش ماكينة بالاسم ده.',
-    sy_local:'محفوظ على الجهاز ده بس. دوس عشان تسجّل دخول وتعمل نسخة احتياطية.', sy_syncing:'بنزامن...', sy_synced:'اتحفظ على السيرفر {t}', sy_pending:'مفيش نت. التغييرات محفوظة هنا وهتتزامن بعدين.',
+    sy_local:'محفوظ على الجهاز ده بس. دوس عشان تسجّل دخول وتعمل نسخة احتياطية.', sy_syncing:'بنزامن...', sy_synced:'اتحفظ على السيرفر \u2066{t}\u2069', sy_pending:'مفيش نت. التغييرات محفوظة هنا وهتتزامن بعدين.',
     csvExp:'صدّر CSV (إكسل)', a2hs:'ضيف على الشاشة الرئيسية', rtEditBtn:'تعديل الروتينات', setNote:'بياناتك محفوظة على الجهاز ده. سجّل دخول عشان تتحفظ وتتزامن على كل أجهزتك.'
   });
   I18N.en.setWord='set'; I18N.ar.setWord='سيت';
@@ -2702,4 +2702,4 @@ if('serviceWorker' in navigator){
 <script src="assets-6.js" async onload="window.__glImgs&&window.__glImgs()"></script>
 <script src="assets-7.js" async onload="window.__glImgs&&window.__glImgs()"></script>
 </body>
-        </html>
+      </html>
