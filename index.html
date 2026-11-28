@@ -842,7 +842,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
       setSaved:'Set {n} saved', removeSet:'Remove set', lower:'Lower', higher:'Higher', weightIn:'Weight',
       rest:'Rest timer', restSaved:'saved per machine', tapStart:'tap to start', resting:'resting - tap to pause',
       paused:'paused - tap to resume', restDone:'Rest done - tap to restart', restOver:'Rest over - next set',
-      yourLog:'Your log', histEmpty:'No sessions yet. Log your first set.', statsT:'Stats', perWeek:'Workouts per week', exProg:'Exercise progress', topSetLbl:'Best set per session', prCount:'{n} PRs', dayStreakLbl:'{n}-day streak', platesAvail:'Plates you have (kg, comma separated)', typeLocked:'Cannot change type: this machine already has a log. Add a new machine instead.', totDays:'{n} workout days', totDay1:'1 workout day', statsNeed:'Log a few sessions to see charts.',  progress:'Progress',
+      yourLog:'Your log', histEmpty:'No sessions yet. Log your first set.', statsT:'Stats', perWeek:'Workouts per week', exProg:'Exercise progress', topSetLbl:'Best set per session', prCount:'{n} PRs', prCount1:'1 PR', dayStreakLbl:'{n}-day streak', platesAvail:'Plates you have (kg, comma separated)', typeLocked:'Cannot change type: this machine already has a log. Add a new machine instead.', totDays:'{n} workout days', totDay1:'1 workout day', statsNeed:'Log a few sessions to see charts.',  progress:'Progress',
       progCap:'Volume per session (weight × reps) · last {n}', trendNeed:'Log a set to see your progress.',
       pr:'PR', newPr:'New PR', addPhoto:'+ Add photo', photoSaved:'Photo saved', unfinished:'Unfinished set: {x}',
       resume:'Resume', discard:'Discard', copied:'Copied last session', sets:'sets',
@@ -869,7 +869,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
       setSaved:'السيت {n} اتسجل', removeSet:'امسح السيت', lower:'أقل', higher:'أكتر', weightIn:'الوزن',
       rest:'وقت الراحة', restSaved:'متسجل لكل جهاز', tapStart:'دوس عشان تبدأ', resting:'بتاخد راحة - دوس عشان توقّف',
       paused:'واقف - دوس عشان تكمّل', restDone:'الراحة خلصت - دوس عشان تبدأ تاني', restOver:'الراحة خلصت - السيت الجاي',
-      yourLog:'السجل بتاعك', statsT:'إحصائيات', perWeek:'تمارين في الأسبوع', exProg:'تقدم التمرين', topSetLbl:'أحسن سيت في كل تمرينة', prCount:'{n} رقم قياسي', dayStreakLbl:'{n} يوم ورا بعض', platesAvail:'البلاطات اللي عندك (كجم، بفاصلة)', typeLocked:'مينفعش تغيّر النوع: الماكينة دي ليها سجل. ضيف ماكينة جديدة.', totDays:'{n} يوم تمرين', totDay1:'يوم تمرين واحد', statsNeed:'سجّل كام تمرينة عشان الرسوم تظهر.', histEmpty:'لسه مفيش تمارين. سجّل أول سيت.', progress:'التقدم',
+      yourLog:'السجل بتاعك', statsT:'إحصائيات', perWeek:'تمارين في الأسبوع', exProg:'تقدم التمرين', topSetLbl:'أحسن سيت في كل تمرينة', prCount:'{n} رقم قياسي', prCount1:'رقم قياسي واحد', dayStreakLbl:'{n} يوم ورا بعض', platesAvail:'البلاطات اللي عندك (كجم، بفاصلة)', typeLocked:'مينفعش تغيّر النوع: الماكينة دي ليها سجل. ضيف ماكينة جديدة.', totDays:'{n} يوم تمرين', totDay1:'يوم تمرين واحد', statsNeed:'سجّل كام تمرينة عشان الرسوم تظهر.', histEmpty:'لسه مفيش تمارين. سجّل أول سيت.', progress:'التقدم',
       progCap:'الحجم في كل تمرينة (الوزن × العدّات) · آخر {n}', trendNeed:'سجّل سيت عشان يظهر تقدمك.',
       pr:'أعلى رقم', newPr:'رقم قياسي جديد', addPhoto:'+ ضيف صورة', photoSaved:'الصورة اتحفظت', unfinished:'فيه سيت مش مكتمل: {x}',
       resume:'كمّل', discard:'امسح', copied:'اتنسخت التمرينة اللي فاتت', sets:'سيت',
@@ -1211,7 +1211,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
     if(!statsSel || !ms.some(function(m){ return m.id === statsSel; })) statsSel = ms[0].id;
     var m = machine(statsSel);
     var opts = ms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===statsSel?' selected':'')+'>'+esc(mn(x))+'</option>'; }).join('');
-    return '<div class="hrow2"><div class="chips"><span class="chip">'+(Object.keys(days).length===1?t('totDay1'):t('totDays',{n:Object.keys(days).length}))+'</span><span class="chip">'+t('prCount',{n:prs})+'</span>'+(dayStreak() > 1 ? '<span class="chip">'+t('dayStreakLbl',{n:dayStreak()})+'</span>' : '')+'</div></div>'+
+    return '<div class="hrow2"><div class="chips"><span class="chip">'+(Object.keys(days).length===1?t('totDay1'):t('totDays',{n:Object.keys(days).length}))+'</span><span class="chip">'+(prs===1?t('prCount1'):t('prCount',{n:prs}))+'</span>'+(dayStreak() > 1 ? '<span class="chip">'+t('dayStreakLbl',{n:dayStreak()})+'</span>' : '')+'</div></div>'+
       '<div class="hrow2"><div class="top"><span class="d">'+t('perWeek')+'</span></div>'+barsSvg(vals,[fmtDate(first).replace(/^[^,\u060c]*[,\u060c]\s*/,''), fmtDate(lastK).replace(/^[^,\u060c]*[,\u060c]\s*/,'')])+'</div>'+
       '<div class="hrow2"><div class="top"><span class="d">'+t('exProg')+'</span></div><select id="statsEx" aria-label="'+t('exProg')+'" style="width:100%;min-height:44px;margin:8px 0;background:#15171C;color:#F4F5F7;border:1px solid #2A2D35;border-radius:12px;padding:0 10px;font:inherit">'+opts+'</select><div class="cap" style="color:#A9AFBB;font-size:12px;margin-bottom:4px">'+t('topSetLbl')+'</div>'+topSetSvg(m)+'</div>';
   }
