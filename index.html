@@ -510,7 +510,7 @@
 
 <div class="modal" id="histBox" hidden><div class="card wide">
   <h2 data-i18n="history">History</h2>
-  <div class="htabs"><button type="button" id="hwk" class="on" data-i18n="weeks">Weeks</button><button type="button" id="hpr" data-i18n="prTimeline">Personal records</button></div>
+  <div class="htabs"><button type="button" id="hwk" class="on" data-i18n="weeks">Weeks</button><button type="button" id="hpr" data-i18n="prTimeline">Personal records</button><button type="button" id="hst" data-i18n="statsT">Stats</button></div>
   <div id="histBody"></div>
   <button class="sec" id="histClose" type="button" data-i18n="close">Close</button>
 </div></div>
@@ -842,7 +842,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
       setSaved:'Set {n} saved', removeSet:'Remove set', lower:'Lower', higher:'Higher', weightIn:'Weight',
       rest:'Rest timer', restSaved:'saved per machine', tapStart:'tap to start', resting:'resting - tap to pause',
       paused:'paused - tap to resume', restDone:'Rest done - tap to restart', restOver:'Rest over - next set',
-      yourLog:'Your log', histEmpty:'No sessions yet. Log your first set.', progress:'Progress',
+      yourLog:'Your log', histEmpty:'No sessions yet. Log your first set.', statsT:'Stats', perWeek:'Workouts per week', exProg:'Exercise progress', topSetLbl:'Best set per session', prCount:'{n} personal records', totDays:'{n} workout days', statsNeed:'Log a few sessions to see charts.',  progress:'Progress',
       progCap:'Volume per session (weight × reps) · last {n}', trendNeed:'Log a set to see your progress.',
       pr:'PR', newPr:'New PR', addPhoto:'+ Add photo', photoSaved:'Photo saved', unfinished:'Unfinished set: {x}',
       resume:'Resume', discard:'Discard', copied:'Copied last session', sets:'sets',
@@ -869,7 +869,7 @@ if(typeof module !== 'undefined') module.exports = GLCore;
       setSaved:'السيت {n} اتسجل', removeSet:'امسح السيت', lower:'أقل', higher:'أكتر', weightIn:'الوزن',
       rest:'وقت الراحة', restSaved:'متسجل لكل جهاز', tapStart:'دوس عشان تبدأ', resting:'بتاخد راحة - دوس عشان توقّف',
       paused:'واقف - دوس عشان تكمّل', restDone:'الراحة خلصت - دوس عشان تبدأ تاني', restOver:'الراحة خلصت - السيت الجاي',
-      yourLog:'السجل بتاعك', histEmpty:'لسه مفيش تمارين. سجّل أول سيت.', progress:'التقدم',
+      yourLog:'السجل بتاعك', statsT:'إحصائيات', perWeek:'تمارين في الأسبوع', exProg:'تقدم التمرين', topSetLbl:'أحسن سيت في كل تمرينة', prCount:'{n} رقم قياسي', totDays:'{n} يوم تمرين', statsNeed:'سجّل كام تمرينة عشان الرسوم تظهر.', histEmpty:'لسه مفيش تمارين. سجّل أول سيت.', progress:'التقدم',
       progCap:'الحجم في كل تمرينة (الوزن × العدّات) · آخر {n}', trendNeed:'سجّل سيت عشان يظهر تقدمك.',
       pr:'أعلى رقم', newPr:'رقم قياسي جديد', addPhoto:'+ ضيف صورة', photoSaved:'الصورة اتحفظت', unfinished:'فيه سيت مش مكتمل: {x}',
       resume:'كمّل', discard:'امسح', copied:'اتنسخت التمرينة اللي فاتت', sets:'سيت',
@@ -1164,17 +1164,66 @@ if(typeof module !== 'undefined') module.exports = GLCore;
       });
     });
     out.sort(function(a,b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    histPRsCount = out.length;
     return out.slice(0, 30).map(function(o){
       return '<div class="hrow2"><div class="top"><span class="d">' + esc(o.n) + '</span><span class="dl up">' + fmtDate(o.d) + '</span></div><div class="chips"><span class="chip">' + o.txt + '</span></div></div>';
     }).join('') || '<div class="empty">' + t('noPrs') + '</div>';
   }
+
+  var statsSel = null;
+  function barsSvg(vals, labels){
+    var rtl = LANG === 'ar', W = 340, H = 130, L = 8, R = 8, T = 16, B = 22, n = vals.length, mx = Math.max.apply(null, vals.concat([1]));
+    var bw = (W-L-R)/n, g = '';
+    vals.forEach(function(v,i){
+      var idx = rtl ? n-1-i : i, x = L + idx*bw + 2, h = Math.round(v/mx*(H-T-B)), y = H-B-h;
+      g += '<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+(bw-4).toFixed(1)+'" height="'+Math.max(h,1)+'" rx="3" fill="'+(v?'#D6FF3C':'#24272E')+'"/>';
+      if(v) g += '<text x="'+(x+(bw-4)/2).toFixed(1)+'" y="'+(y-4)+'" text-anchor="middle" font-size="10" fill="#F4F5F7">'+v+'</text>';
+    });
+    g += '<text x="'+(rtl?W-L:L)+'" y="'+(H-6)+'" text-anchor="'+(rtl?'end':'start')+'" font-size="10" fill="#A9AFBB">'+labels[0]+'</text><text x="'+(rtl?L:W-R)+'" y="'+(H-6)+'" text-anchor="'+(rtl?'start':'end')+'" font-size="10" fill="#A9AFBB">'+labels[1]+'</text>';
+    return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+t('perWeek')+'">'+g+'</svg>';
+  }
+  function topSetSvg(m){
+    var arr = sessions(m.id).slice(-24), rtl = LANG === 'ar';
+    var vals = arr.map(function(ss){ var b = null; ss.sets.forEach(function(x){ if(!b || vol(x) > vol(b)) b = x; }); return b ? sv(b) : 0; });
+    if(!arr.length) return '<div class="empty">'+t('statsNeed')+'</div>';
+    var cv = arr.every(function(ss){ return ss.sets.every(function(x){ return unitOf(m,x) === 'kg'; }); });
+    var mn_ = Math.min.apply(null, vals), mx_ = Math.max.apply(null, vals); if(mx_ === mn_){ mx_ += 1; mn_ = Math.max(0, mn_-1); }
+    var W = 340, H = 150, L = 38, R = 8, T = 14, B = 26, pw = W-L-R, ph = H-T-B;
+    function X(i){ var x = L + (arr.length === 1 ? pw/2 : i*pw/(arr.length-1)); return rtl ? W-x : x; }
+    function Y(v){ return T+ph-(v-mn_)/(mx_-mn_)*ph; }
+    var f = cv ? fw : fmtN, an = rtl ? 'start' : 'end', ax = rtl ? W-L+6 : L-6, mxv = Math.max.apply(null, vals);
+    var g = '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(mx_)+'" y2="'+Y(mx_)+'" stroke="#24272E"/><line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(mn_)+'" y2="'+Y(mn_)+'" stroke="#24272E"/>'+
+      '<text x="'+ax+'" y="'+(Y(mx_)+4)+'" text-anchor="'+an+'" font-size="11" fill="#A9AFBB">'+f(mx_)+'</text><text x="'+ax+'" y="'+(Y(mn_)+4)+'" text-anchor="'+an+'" font-size="11" fill="#A9AFBB">'+f(mn_)+'</text>'+
+      '<polyline points="'+vals.map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1);}).join(' ')+'" fill="none" stroke="#D6FF3C" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    vals.forEach(function(v,i){ g += '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(v===mxv?5:3.5)+'" fill="'+(v===mxv?'#D6FF3C':'#0E0F12')+'" stroke="#D6FF3C" stroke-width="2"/>'; });
+    var d0 = fmtDate(arr[0].d).replace(/^[^,\u060c]*[,\u060c]\s*/,''), d1 = fmtDate(arr[arr.length-1].d).replace(/^[^,\u060c]*[,\u060c]\s*/,'');
+    g += '<text x="'+X(0)+'" y="'+(H-6)+'" text-anchor="'+(rtl?'end':'start')+'" font-size="11" fill="#A9AFBB">'+d0+'</text><text x="'+X(arr.length-1)+'" y="'+(H-6)+'" text-anchor="'+(rtl?'start':'end')+'" font-size="11" fill="#A9AFBB">'+d1+'</text>';
+    return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(mn(m))+'">'+g+'</svg>';
+  }
+  function histStats(){
+    var days = {}, wk = {}, prs = 0, ms = state.machines.filter(function(m){ return sessions(m.id).length; });
+    state.machines.forEach(function(m){ sessions(m.id).forEach(function(ss){ days[ss.d] = 1; }); });
+    Object.keys(days).forEach(function(d){ var w = weekStart(d); wk[w] = (wk[w]||0)+1; });
+    if(!Object.keys(days).length) return '<div class="empty">'+t('statsNeed')+'</div>';
+    histPRsCount = 0; histPRs(); prs = histPRsCount;
+    var cur = weekStart(today()), vals = [], first = null, lastK = null;
+    for(var i = 11; i >= 0; i--){ var d = parseKey(cur); d.setDate(d.getDate() - 7*i); var k = dkey(d); vals.push(wk[k]||0); if(i===11) first = k; lastK = k; }
+    if(!statsSel || !ms.some(function(m){ return m.id === statsSel; })) statsSel = ms[0].id;
+    var m = machine(statsSel);
+    var opts = ms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===statsSel?' selected':'')+'>'+esc(mn(x))+'</option>'; }).join('');
+    return '<div class="hrow2"><div class="chips"><span class="chip">'+t('totDays',{n:Object.keys(days).length})+'</span><span class="chip">'+t('prCount',{n:prs})+'</span></div></div>'+
+      '<div class="hrow2"><div class="top"><span class="d">'+t('perWeek')+'</span></div>'+barsSvg(vals,[fmtDate(first).replace(/^[^,\u060c]*[,\u060c]\s*/,''), fmtDate(lastK).replace(/^[^,\u060c]*[,\u060c]\s*/,'')])+'</div>'+
+      '<div class="hrow2"><div class="top"><span class="d">'+t('exProg')+'</span></div><select id="statsEx" aria-label="'+t('exProg')+'" style="width:100%;min-height:44px;margin:8px 0;background:#15171C;color:#F4F5F7;border:1px solid #2A2D35;border-radius:12px;padding:0 10px;font:inherit">'+opts+'</select><div class="cap" style="color:#A9AFBB;font-size:12px;margin-bottom:4px">'+t('topSetLbl')+'</div>'+topSetSvg(m)+'</div>';
+  }
+  var histPRsCount = 0;
   function showHist(which){
-    $('hwk').classList.toggle('on', which === 'w'); $('hpr').classList.toggle('on', which === 'p');
-    $('histBody').innerHTML = which === 'w' ? histWeeks() : histPRs();
+    $('hwk').classList.toggle('on', which === 'w'); $('hpr').classList.toggle('on', which === 'p'); $('hst').classList.toggle('on', which === 's');
+    $('histBody').innerHTML = which === 'w' ? histWeeks() : which === 'p' ? histPRs() : histStats();
+    var se = $('statsEx'); if(se) se.onchange = function(){ statsSel = se.value; showHist('s'); };
   }
   $('histBtn').onclick = function(){ showHist('w'); $('histBox').hidden = false; };
   $('hwk').onclick = function(){ showHist('w'); };
-  $('hpr').onclick = function(){ showHist('p'); };
+  $('hpr').onclick = function(){ showHist('p'); }; $('hst').onclick = function(){ showHist('s'); };
   $('histClose').onclick = function(){ $('histBox').hidden = true; };
 
   /* ================= repeat last workout + body weight ================= */
@@ -2644,4 +2693,4 @@ if('serviceWorker' in navigator){
 <script src="assets-6.js" async onload="window.__glImgs&&window.__glImgs()"></script>
 <script src="assets-7.js" async onload="window.__glImgs&&window.__glImgs()"></script>
 </body>
-</html>
+                                                                                                                                                                                </html>
