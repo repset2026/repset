@@ -364,6 +364,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Repset">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <div class="sr" id="sr" aria-live="polite"></div>
@@ -2690,7 +2692,12 @@ html[dir=rtl] .tabs.moreS.moreE{-webkit-mask-image:linear-gradient(to left,trans
 <script>
 if('serviceWorker' in navigator){
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+    var hadSW = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){ if(hadSW && !reloaded){ reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(r){
+      r.update().catch(function(){});
+      document.addEventListener('visibilitychange', function(){ if(!document.hidden) r.update().catch(function(){}); });
+    }).catch(function(){});
   });
 }
 </script>
